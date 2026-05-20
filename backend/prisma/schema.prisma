@@ -1,0 +1,134 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String
+  email         String          @unique
+  password      String
+  avatarUrl     String?
+  createdAt     DateTime        @default(now())
+  memberships   ProjectMember[]
+  assignedTasks TaskAssignee[]
+  comments      Comment[]
+  notifications Notification[]
+  activities    Activity[]
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  color       String          @default("#7C6FFF")
+  emoji       String          @default("📋")
+  createdAt   DateTime        @default(now())
+  archived    Boolean         @default(false)
+  members     ProjectMember[]
+  columns     Column[]
+  activities  Activity[]
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  role      String   @default("member") // owner | admin | member
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  joinedAt  DateTime @default(now())
+
+  @@unique([userId, projectId])
+}
+
+model Column {
+  id        String   @id @default(cuid())
+  name      String
+  order     Int
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  tasks     Task[]
+}
+
+model Task {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  priority    String         @default("medium") // critical | high | medium | low
+  dueDate     DateTime?
+  order       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  column      Column         @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  columnId    String
+  assignees   TaskAssignee[]
+  subtasks    Subtask[]
+  comments    Comment[]
+  labels      Label[]
+  activities  Activity[]
+}
+
+model TaskAssignee {
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@id([taskId, userId])
+}
+
+model Subtask {
+  id     String  @id @default(cuid())
+  title  String
+  done   Boolean @default(false)
+  task   Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId String
+}
+
+model Label {
+  id    String @id @default(cuid())
+  name  String
+  color String
+  tasks Task[]
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    String
+  reactions String   @default("{}")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // assigned | mentioned | moved | commented | due_soon
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  action    String   // "moved_task" | "added_comment" | "assigned_user" etc.
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  actorId   String
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  taskId    String?
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+}

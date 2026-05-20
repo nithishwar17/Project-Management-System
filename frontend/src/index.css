@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-bg text-primary antialiased;
+    font-family: 'DM Mono', monospace;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Syne', sans-serif;
+    @apply font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  /* Industrial Brutalist borders & cards */
+  .brutalist-card {
+    @apply bg-card border border-border rounded-none shadow-[2px_2px_0px_0px_rgba(124,111,255,0.15)] hover:shadow-[4px_4px_0px_0px_rgba(124,111,255,0.3)] transition-all duration-200;
+  }
+  
+  .brutalist-input {
+    @apply bg-bg border border-border text-primary px-3 py-2 outline-none focus:border-accent font-mono transition-all rounded-none placeholder-muted/60;
+  }
+  
+  .brutalist-btn {
+    @apply bg-accent hover:bg-accent/90 text-white font-mono px-4 py-2 flex items-center justify-center gap-2 border border-accent rounded-none transition-all active:translate-x-[1px] active:translate-y-[1px];
+  }
+  
+  .brutalist-btn-secondary {
+    @apply bg-transparent hover:bg-card text-primary font-mono px-4 py-2 flex items-center justify-center gap-2 border border-border rounded-none transition-all;
+  }
+
+  .glass-presence {
+    @apply bg-card/80 backdrop-blur-md border-t border-border;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0D0F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222225;
+  border: 1px solid #2A2A2E;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7C6FFF;
+}
